@@ -40,25 +40,27 @@ create_tablepre <- function(data, decimal_places = 2,
 
   # 保存直方图并生成 HTML 图像标签
   histograms_html <- sapply(names(data), function(var) {
-    filename <- paste0("rstatahist_", var, ".png")
-    if (var %in% numeric_vars) {
-      p <- ggplot(data, aes(x = !!sym(var))) +
-        geom_histogram(fill = "#66c2a5", color = "#66c2a5") +
-        ggthemes::theme_map()
-      ggsave(filename, p, width = 3, height = 1)
-      return(paste0('<img src="', filename, '" width="150" height="50">'))
-    }
-    if (var %in% non_numeric_vars) {
-      p <- ggplot(subdata, aes(label = !!sym(var), size = sample(1:10, nrow(subdata), replace = T), color = !!sym(var))) +
-        ggwordcloud::geom_text_wordcloud(family = cnfont) +
-        scale_size_area(max_size = 10) +
-        ggthemes::theme_map() +
-        scale_color_manual(values = rep(c("#FED90FFF", "#424F46FF", "#D1B271FF", "#FB4122FF",
-                                          "#ABC67DFF", "#0363C3FF", "#7A491EFF", "#000000FF", "#FC0209FF",
-                                          "#46732EFF"), 4))
-      ggsave(filename, p, width = 3, height = 1)
-      return(paste0('<img src="', filename, '" width="150" height="50">'))
-    }
+    try({
+      filename <- paste0("rstatahist_", var, ".png")
+      if (var %in% numeric_vars) {
+        p <- ggplot(data, aes(x = !!sym(var))) +
+          geom_histogram(fill = "#66c2a5", color = "#66c2a5") +
+          ggthemes::theme_map()
+        ggsave(filename, p, width = 3, height = 1)
+        return(paste0('<img src="', filename, '" width="150" height="50">'))
+      }
+      if (var %in% non_numeric_vars) {
+        p <- ggplot(subdata, aes(label = !!sym(var), size = sample(1:10, nrow(subdata), replace = T), color = !!sym(var))) +
+          ggwordcloud::geom_text_wordcloud(family = cnfont) +
+          scale_size_area(max_size = 10) +
+          ggthemes::theme_map() +
+          scale_color_manual(values = rep(c("#FED90FFF", "#424F46FF", "#D1B271FF", "#FB4122FF",
+                                            "#ABC67DFF", "#0363C3FF", "#7A491EFF", "#000000FF", "#FC0209FF",
+                                            "#46732EFF"), 4))
+        ggsave(filename, p, width = 3, height = 1)
+        return(paste0('<img src="', filename, '" width="150" height="50">'))
+      }
+      })
   })
 
   # 格式化数值型变量的小数位数
