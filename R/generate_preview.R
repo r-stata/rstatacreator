@@ -54,9 +54,16 @@ generate_preview <- function(dir, addwm = F, decimal_places = 0) {
       if (tools::file_ext(datapath) == "dta") {
         if (file.size(paste0(dir, "/", datapath)) <= 1024000000) {
           haven::read_dta(paste0(dir, "/", datapath)) -> mydata
-        } else {
+        }
+        if (file.size(paste0(dir, "/", datapath)) > 1024000000) {
           reticulate::py_run_string(paste0("import pandas as pd
 data = pd.read_stata('", paste0(dir, "/", datapath), "')
+for _c in data.columns:
+    dt = data[_c].dtype
+    if pd.api.types.is_datetime64_any_dtype(dt):
+        data[_c] = data[_c].dt.strftime('%Y-%m-%d').fillna('').astype('object')
+    elif not pd.api.types.is_numeric_dtype(dt):
+        data[_c] = data[_c].astype('object')
 ")) -> py
           as_tibble(py$data) -> mydata
         }
