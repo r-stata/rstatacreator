@@ -103,36 +103,21 @@ create_tablepre <- function(data, decimal_places = 2,
          "h1 {font-family: 'LXGWWenKai', 'PingFang SC', sans-serif;text-align: center;}",
          "</style></head><body><h1> ", title, " </h1>",
          html_table, "</body></html>") -> html_table
-  # 将 HTML 表格保存为文件
-  writeLines(html_table, "rstataoutput.html")
+  # 渲染为 PNG：走统一辅助函数，内嵌霞鹜文楷字体 + base64 图片 +
+  # Chrome 稳定性参数，无需 servr 本地服务器。
+  # 注意：必须在直方图 base64 内嵌到 HTML 之后再渲染。
+  html_to_png(html_table, "rstataoutput.html", "rstataoutput.pdf", output_file,
+              paperWidth = 16, paperHeight = 12)
 
-  # 转换成 PDF 文件：图片已 base64 内嵌，无需 servr 本地服务器；
-  # extra_args 增加无头 Chrome 稳定性参数，避免 "Chrome crashed" 与资源 404
-  pagedown::chrome_print("rstataoutput.html",
-                         "rstataoutput.pdf",
-                         extra_args = c("--disable-dev-shm-usage", "--no-sandbox"),
-                         options = list(paperWidth = 16, paperHeight = 12))
-
-  # 删除文件
-  lapply(fs::dir_ls(regexp = "png"), file.remove) -> tempres
+  # 删除直方图临时图片（已 base64 内嵌，仅清理 rstatahist_*.png，
+  # 不可误删刚生成的 output_file）
+  lapply(fs::dir_ls(regexp = "rstatahist_.*[.]png$"), file.remove) -> tempres
   rm(tempres)
-
-  # 转换成 png 文件
-  pdftools::pdf_convert("rstataoutput.pdf",
-                        dpi = 300, pages = 1,
-                        filenames = output_file)
-
-  # 去除边缘空白
-  knitr::plot_crop(output_file)
 
   # 添加水印
   if (addwm == T) {
     rstatatools::addrswm(output_file)
   }
-
-  # 删除文件
-  file.remove("rstataoutput.pdf")
-  file.remove("rstataoutput.html")
 
   # 添加白色边框
 
