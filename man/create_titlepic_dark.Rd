@@ -2,24 +2,43 @@
 % Please edit documentation in R/create_titlepic_dark.R
 \name{create_titlepic_dark}
 \alias{create_titlepic_dark}
-\title{create_titlepic_dark: 创建暗黑风格的标题图}
+\title{创建暗色风格的推文标题图}
 \usage{
 create_titlepic_dark(
-  img = "https://mdniceczx.oss-cn-beijing.aliyuncs.com/20220925175906.png",
+  img = system.file("assets", "20220925175906.png", package = "rstatacreator"),
   title = "推文标题",
   output_file = paste0("titlepic_", basename(img)),
   addwm = F
 )
 }
 \arguments{
-\item{img}{image path}
+\item{img}{图片路径，或 http(s) 图片地址；为网址时会先下载到当前工作目录。
+默认使用包内自带的暗色示例图。}
 
-\item{title}{title}
+\item{title}{右侧显示的推文标题。}
 
-\item{output_file}{output file}
+\item{output_file}{输出 PNG 文件名，默认为 \verb{titlepic_<原文件名>}。}
 
-\item{addwm}{if or not add RStata water mark}
+\item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
+}
+\value{
+不可见地返回输出文件路径（\code{output_file}）。
 }
 \description{
-create_titlepic_dark: 创建暗黑风格的标题图
+与 \code{\link[=create_titlepic]{create_titlepic()}} 版式相同，但使用深色背景、浅色文字和深色版二维码，
+适合深色主题的数据资料或推文封面。版式资源全部来自包内。
+}
+\details{
+函数会先裁掉图片边缘空白，并读取左下角像素颜色作为内容区背景色，
+再以 HTML 版式渲染。二维码与霞鹜文楷字体以内联 base64 形式嵌入 HTML，
+无需联网，也不依赖 \code{servr} 本地服务器。
+}
+\examples{
+\dontrun{
+img <- system.file("assets", "20220925175906.png", package = "rstatacreator")
+create_titlepic_dark(img, title = "绿色专利与知识扩散")
+}
+}
+\seealso{
+\code{\link[=create_titlepic]{create_titlepic()}}、\code{add_picborder()}
 }

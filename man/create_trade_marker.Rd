@@ -2,13 +2,37 @@
 % Please edit documentation in R/create_trade_marker.R
 \name{create_trade_marker}
 \alias{create_trade_marker}
-\title{create_trade_marker: 在文件夹的每个子文件夹里面都创建版权标志}
+\title{批量写入版权标志文件}
 \usage{
-create_trade_marker(dir)
+create_trade_marker(
+  dir,
+  logo = system.file("assets", "rstata.png", package = "rstatacreator"),
+  license = system.file("assets", "copyright.pdf", package = "rstatacreator")
+)
 }
 \arguments{
-\item{dir}{directory}
+\item{dir}{目标文件夹路径。}
+
+\item{logo}{RStata 标识图片路径，默认使用包内自带的 \code{rstata.png}。}
+
+\item{license}{版权声明 PDF 路径，默认使用包内自带的 \code{copyright.pdf}。}
+}
+\value{
+不可见地返回 \code{NULL}；副作用是向 \code{dir} 及其子文件夹写入两个文件。
 }
 \description{
-create_trade_marker: 在文件夹的每个子文件夹里面都创建版权标志
+将 RStata 标识图片和版权声明 PDF 复制到指定文件夹及其所有子文件夹，
+常用于数据资料发布前的批量打标。
+}
+\details{
+两个标志文件均随包分发，不再依赖作者本机路径，因此可在任意机器上运行。
+若目标文件夹中已存在同名文件，会被覆盖。
+}
+\examples{
+\dontrun{
+create_trade_marker(tempdir())
+}
+}
+\seealso{
+\code{\link[=generate_preview]{generate_preview()}}
 }

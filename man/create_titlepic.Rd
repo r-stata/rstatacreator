@@ -2,24 +2,43 @@
 % Please edit documentation in R/create_titlepic.R
 \name{create_titlepic}
 \alias{create_titlepic}
-\title{create_titlepic: 创建白底风格的标题图}
+\title{创建白底风格的推文标题图}
 \usage{
 create_titlepic(
-  img = "https://mdniceczx.oss-cn-beijing.aliyuncs.com/20230421232743.png",
+  img = system.file("assets", "20230421232743.png", package = "rstatacreator"),
   title = "推文标题",
   output_file = paste0("titlepic_", basename(img)),
   addwm = F
 )
 }
 \arguments{
-\item{img}{image path}
+\item{img}{图片路径，或 http(s) 图片地址；为网址时会先下载到当前工作目录。
+默认使用包内自带的示例图。}
 
-\item{title}{title}
+\item{title}{右侧显示的推文标题。}
 
-\item{output_file}{output file}
+\item{output_file}{输出 PNG 文件名，默认为 \verb{titlepic_<原文件名>}。}
 
-\item{addwm}{if or not add RStata water mark}
+\item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
+}
+\value{
+不可见地返回输出文件路径（\code{output_file}）。
 }
 \description{
-create_titlepic: 创建白底风格的标题图
+以用户提供的图片为主体，生成带 RStata 学院标识、短书二维码和标题文字的
+白底标题图，常用于微信公众号推文和数据资料封面。版式资源全部来自包内。
+}
+\details{
+函数会先裁掉图片边缘空白，并读取左下角像素颜色作为内容区背景色，
+再以 HTML 版式渲染。二维码与霞鹜文楷字体以内联 base64 形式嵌入 HTML，
+无需联网，也不依赖 \code{servr} 本地服务器。
+}
+\examples{
+\dontrun{
+img <- system.file("assets", "20230421232743.png", package = "rstatacreator")
+create_titlepic(img, title = "数字经济与城市创新")
+}
+}
+\seealso{
+\code{\link[=create_titlepic_dark]{create_titlepic_dark()}}、\code{add_picborder()}、\code{extract_edge_colors()}
 }

@@ -1,33 +1,42 @@
-#' @title create_tablepre：生成数据预览图
-#' @param data a tibble data frame
-#' @param decimal_places decimal
-#' @param output_file output file
-#' @param slice slice x lines, default 20
-#' @param select select x columns, default 12
-#' @param title title
-#' @param caption caption
-#' @param fontsize fontsize of text
-#' @param addwm if or not add RStata water mark
-#' @param data_source data source
-#' @importFrom pagedown chrome_print
-#' @importFrom pdftools pdf_convert
+#' @title 生成数据预览图
+#' @description 对数据框随机抽样若干行，生成带直方图或词云的表格式预览 PNG，
+#'   常用于 RStata 数据中心的数据资料介绍页。
+#' @param data 数据框或 tibble。
+#' @param decimal_places 数值型变量保留的小数位数，默认 2。
+#' @param output_file 输出 PNG 文件名，默认 `rstataoutput.png`。
+#' @param slice 表格展示的最大行数，默认 20。
+#' @param select 表格展示的最大列数，默认 12。
+#' @param title 预览图标题，默认"数据概览"。
+#' @param caption 表格标题文字。
+#' @param fontsize 表格字号，默认 18。
+#' @param addwm 逻辑值，是否添加 RStata 水印，默认 `FALSE`。
+#' @param data_source 数据来源说明，显示在表格底部。
+#' @details 数值型变量画直方图，字符型变量画词云；两者均以 base64 内嵌到 HTML。
+#'   表格字体使用包内霞鹜文楷，渲染过程不联网。
+#'   渲染结束后只删除本次生成的 `rstatahist_*` 临时直方图，不会清理目录中其他 PNG。
+#' @return 不可见地返回输出文件路径（`output_file`）。
+#' @examples
+#' \dontrun{
+#' create_tablepre(mtcars, title = "mtcars 数据预览")
+#' }
+#' @seealso [generate_preview()]
 #' @importFrom rstatatools addrswm
 #' @importFrom knitr plot_crop
+#' @importFrom htmlTable htmlTable
+#' @importFrom ggwordcloud geom_text_wordcloud
+#' @importFrom ggthemes theme_map
 #' @import ggplot2
 #' @import dplyr
 #' @import stringr
 #' @import magick
-#' @importFrom htmlTable htmlTable
-#' @importFrom ggwordcloud geom_text_wordcloud
-#' @importFrom ggthemes theme_map
 #' @export
 create_tablepre <- function(data, decimal_places = 2,
                       output_file = "rstataoutput.png",
                       slice = 20, select = 12,
-                      title = "数据概览",
-                      caption = "数据处理：微信公众号 RStata",
+                      title = "\u6570\u636e\u6982\u89c8",
+                      caption = "\u6570\u636e\u5904\u7406\uff1a\u5fae\u4fe1\u516c\u4f17\u53f7 RStata",
                       fontsize = 18, addwm = F,
-                      data_source = "见介绍") {
+                      data_source = "\u89c1\u4ecb\u7ecd") {
   allnames <- colnames(data)
   newselect <- ifelse(ncol(data) < 12, ncol(data), select)
   data <- dplyr::select(data, 1:newselect)
@@ -52,9 +61,12 @@ create_tablepre <- function(data, decimal_places = 2,
   }
 
   # 保存直方图并生成 HTML 图像标签（图片 base64 内嵌，彻底避开 servr 相对路径 404 卡死）
+  # hist_files 只记录本次生成的文件，清理时不会误删用户已有的 PNG
+  hist_files <- character(0)
   histograms_html <- sapply(names(data), function(var) {
     try({
       filename <- paste0("rstatahist_", var, ".png")
+      hist_files <<- c(hist_files, filename)
       if (var %in% numeric_vars) {
         p <- ggplot(data, aes(x = !!sym(var))) +
           geom_histogram(fill = "#66c2a5", color = "#66c2a5") +
@@ -63,7 +75,7 @@ create_tablepre <- function(data, decimal_places = 2,
       }
       if (var %in% non_numeric_vars) {
         p <- ggplot(subdata, aes(label = !!sym(var), size = sample(1:10, nrow(subdata), replace = T), color = !!sym(var))) +
-          ggwordcloud::geom_text_wordcloud(family = cnfont) +
+          ggwordcloud::geom_text_wordcloud(family = getOption("rstatacreator.cnfont", "PingFang SC")) +
           scale_size_area(max_size = 10) +
           ggthemes::theme_map() +
           scale_color_manual(values = rep(c("#FED90FFF", "#424F46FF", "#D1B271FF", "#FB4122FF",
@@ -84,14 +96,14 @@ create_tablepre <- function(data, decimal_places = 2,
   # 创建 HTML 表格（字体改为系统字体回退，不依赖外部字体 URL，避免无头 Chrome 等待网络）
   html_table <- htmlTable(
     rbind(
-      c(histograms_html, rep("", length(non_numeric_vars))),  # 第一行：直方图
-      data_formatted                                         # 其他行：数据
+      c(histograms_html, rep("", length(non_numeric_vars))),  # \u7b2c\u4e00\u884c\uff1a\u76f4\u65b9\u56fe
+      data_formatted                                         # \u5176\u4ed6\u884c\uff1a\u6570\u636e
     ),
     header = names(data_formatted),
     rnames = c("", seq_len(nrow(data_formatted))),
     caption = caption,
-    tfoot = paste0("总观测值数：", nrow(data), "; 总变量数：", ncol(data), "<br>除了展示的变量，还包含这些变量：",
-                   paste0(allnames, collapse = "、"), "<br> 数据来源：", data_source)
+    tfoot = paste0("\u603b\u89c2\u6d4b\u503c\u6570\uff1a", nrow(data), "; \u603b\u53d8\u91cf\u6570\uff1a", ncol(data), "<br>\u9664\u4e86\u5c55\u793a\u7684\u53d8\u91cf\uff0c\u8fd8\u5305\u542b\u8fd9\u4e9b\u53d8\u91cf\uff1a",
+                   paste0(allnames, collapse = "\u3001"), "<br> \u6570\u636e\u6765\u6e90\uff1a", data_source)
   )
   paste0("<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Table with Histograms</title><style>",
          "table {width: 100%;border-collapse: collapse;font-family: 'LXGWWenKai', 'PingFang SC', sans-serif;font-size: ", fontsize, "px;}",
@@ -106,13 +118,14 @@ create_tablepre <- function(data, decimal_places = 2,
   # 渲染为 PNG：走统一辅助函数，内嵌霞鹜文楷字体 + base64 图片 +
   # Chrome 稳定性参数，无需 servr 本地服务器。
   # 注意：必须在直方图 base64 内嵌到 HTML 之后再渲染。
-  html_to_png(html_table, "rstataoutput.html", "rstataoutput.pdf", output_file,
+  html_file <- tempfile(pattern = "rstata_table_", fileext = ".html")
+  pdf_file <- tempfile(pattern = "rstata_table_", fileext = ".pdf")
+  html_to_png(html_table, html_file, pdf_file, output_file,
               paperWidth = 16, paperHeight = 12)
 
-  # 删除直方图临时图片（已 base64 内嵌，仅清理 rstatahist_*.png，
-  # 不可误删刚生成的 output_file）
-  lapply(fs::dir_ls(regexp = "rstatahist_.*[.]png$"), file.remove) -> tempres
-  rm(tempres)
+  # 只删除本次调用生成的直方图临时文件（已 base64 内嵌到 HTML），
+  # 不扫描目录、不按通配删除，避免误删用户已有的 PNG
+  lapply(hist_files[file.exists(hist_files)], file.remove)
 
   # 添加水印
   if (addwm == T) {

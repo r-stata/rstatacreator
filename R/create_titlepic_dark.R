@@ -1,18 +1,27 @@
-#' @title create_titlepic_dark: 创建暗黑风格的标题图
-#' @param img image path
-#' @param output_file output file
-#' @param title title
-#' @param addwm if or not add RStata water mark
-#' @importFrom servr httd
-#' @importFrom pagedown chrome_print
-#' @importFrom pdftools pdf_convert
+#' @title 创建暗色风格的推文标题图
+#' @description 与 [create_titlepic()] 版式相同，但使用深色背景、浅色文字和深色版二维码，
+#'   适合深色主题的数据资料或推文封面。版式资源全部来自包内。
+#' @param img 图片路径，或 http(s) 图片地址；为网址时会先下载到当前工作目录。
+#'   默认使用包内自带的暗色示例图。
+#' @param title 右侧显示的推文标题。
+#' @param output_file 输出 PNG 文件名，默认为 `titlepic_<原文件名>`。
+#' @param addwm 逻辑值，是否添加 RStata 水印，默认 `FALSE`。
+#' @details 函数会先裁掉图片边缘空白，并读取左下角像素颜色作为内容区背景色，
+#'   再以 HTML 版式渲染。二维码与霞鹜文楷字体以内联 base64 形式嵌入 HTML，
+#'   无需联网，也不依赖 `servr` 本地服务器。
+#' @return 不可见地返回输出文件路径（`output_file`）。
+#' @examples
+#' \dontrun{
+#' img <- system.file("assets", "20220925175906.png", package = "rstatacreator")
+#' create_titlepic_dark(img, title = "绿色专利与知识扩散")
+#' }
+#' @seealso [create_titlepic()]、`add_picborder()`
+#' @importFrom utils download.file
 #' @importFrom rstatatools addrswm
 #' @importFrom knitr plot_crop
-#' @import ggplot2
-#' @import dplyr
 #' @import magick
 #' @export
-create_titlepic_dark <- function(img = "https://mdniceczx.oss-cn-beijing.aliyuncs.com/20220925175906.png", title = "推文标题", output_file = paste0("titlepic_", basename(img)), addwm = F) {
+create_titlepic_dark <- function(img = system.file("assets", "20220925175906.png", package = "rstatacreator"), title = "\u63a8\u6587\u6807\u9898", output_file = paste0("titlepic_", basename(img)), addwm = F) {
   if(!stringr::str_detect(img, "https://")) {
     file.copy(img, paste0(getwd(), "/", basename(img)))
     img <- basename(img)
@@ -21,21 +30,21 @@ create_titlepic_dark <- function(img = "https://mdniceczx.oss-cn-beijing.aliyunc
     download.file(img, paste0(getwd(), "/", basename(img)))
     img <- basename(img)
   }
-  # 创建 crop 文件
-  file.copy(img, paste0("cropped_", img))
-  knitr::plot_crop(paste0("cropped_", img))
+  # 创建 crop 临时文件：唯一文件名，避免覆盖或误删用户已有文件
+  cropped <- tempfile(pattern = "rstata_cropped_", fileext = ".png")
+  on.exit(try(file.remove(cropped), silent = TRUE), add = TRUE)
+  file.copy(img, cropped, overwrite = TRUE)
+  knitr::plot_crop(cropped)
   extract_edge_colors(img) -> colorlist
-  htmlstr <- paste0("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\"content=\"width=device-width, initial-scale=1.0\"><title>示例页面</title><style>@font-face {font-family: 'LXGWWenKai';src: url('https://mdniceczx.oss-cn-beijing.aliyuncs.com/LXGWWenKai-Regular.ttf') format('truetype');font-weight: normal;font-style: normal;}.container{width:fit-content;margin:0 auto;padding:10px;border:0px solid#fff;font-family: LXGWWenKai;}.content{display:flex;width:fit-content;margin:0 auto;padding:10px;border:4px solid#DCDCDC;min-height:500px;height:500px;background-color:", substr(colorlist$bottom_left, 1, 7), ";}.left{flex:2.35;margin:10px;position:relative}.left::after{content:'';position:absolute;top:0;right:-20px;width:4px;height:100%;background-color:#DCDCDC}.left img{width:auto;height:480px;aspect-ratio:attr(width)/attr(height);display:block;margin:0 auto}.right{flex:1;display:flex;flex-direction:column;width:225px;max-width:225px}.right-top{text-align:right;font-size:18px;margin-bottom:10px;margin-left:30px;margin-top:10px;margin-right:10px;color:#D7D7D7;height:30px;}.right-middle{font-size:30px;margin-bottom:5px;text-align:right;margin-left:20px;margin-right:10px;margin-top:160px}.right-bottom img{width:180px;height:auto;display:block;margin-left:auto;margin-right:0px}.right-bottom-text{text-align:right;font-size:18px;margin-top:10px;margin-right:10px;margin-bottom:10px}.dotted-line{width:100%;border-bottom:6px dotted#DCDCDC;margin-top:30px}</style></head><body><div class=\"container\"><!--内容区域--><div class=\"content\"><div class=\"left\"><img class=\"image\"src=\"", paste0("cropped_", img), "\"/></div><div class=\"right\"><div class=\"right-top\">", title, "</div><div class=\"right-middle\"><span style=\"color:#f05c3b\">R</span><span style=\"color:#fed439\">S</span><span style=\"color:#fd7446\">ta</span><span style=\"color:#71d0f5\">ta</span><span style=\"color:#D7D7D7\">&nbsp;学院</span></div><div class=\"right-bottom\"><img class=\"imageqr\"src=\"https://mdniceczx.oss-cn-beijing.aliyuncs.com/%E6%B7%B1%E8%89%B2%E8%83%8C%E6%99%AF%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7%E4%BA%8C%E7%BB%B4%E7%A0%81.png\"/><div class=\"right-bottom-text\"style=\"color:#f05c3b\">👆扫码进入<br>RStata学院～</div></div></div></div><!--点状虚线--><div class=\"dotted-line\"></div></div></body></html>")
-  # 渲染为 PNG（base64 内嵌图片 + 稳定性参数，无 servr 依赖）
-  html_to_png(htmlstr, "rstata_titlepic.html", "rstata_titlepic.pdf", output_file)
+  qr_path <- system.file("assets", "wechat_qr_dark.png", package = "rstatacreator")
+  htmlstr <- paste0("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\"content=\"width=device-width, initial-scale=1.0\"><title>\u793a\u4f8b\u9875\u9762</title><style>.container{width:fit-content;margin:0 auto;padding:10px;border:0px solid#fff;font-family: LXGWWenKai;}.content{display:flex;width:fit-content;margin:0 auto;padding:10px;border:4px solid#DCDCDC;min-height:500px;height:500px;background-color:", substr(colorlist$bottom_left, 1, 7), ";}.left{flex:2.35;margin:10px;position:relative}.left::after{content:'';position:absolute;top:0;right:-20px;width:4px;height:100%;background-color:#DCDCDC}.left img{width:auto;height:480px;aspect-ratio:attr(width)/attr(height);display:block;margin:0 auto}.right{flex:1;display:flex;flex-direction:column;width:225px;max-width:225px}.right-top{text-align:right;font-size:18px;margin-bottom:10px;margin-left:30px;margin-top:10px;margin-right:10px;color:#D7D7D7;height:30px;}.right-middle{font-size:30px;margin-bottom:5px;text-align:right;margin-left:20px;margin-right:10px;margin-top:160px}.right-bottom img{width:180px;height:auto;display:block;margin-left:auto;margin-right:0px}.right-bottom-text{text-align:right;font-size:18px;margin-top:10px;margin-right:10px;margin-bottom:10px}.dotted-line{width:100%;border-bottom:6px dotted#DCDCDC;margin-top:30px}</style></head><body><div class=\"container\"><!--\u5185\u5bb9\u533a\u57df--><div class=\"content\"><div class=\"left\"><img class=\"image\"src=\"", cropped, "\"/></div><div class=\"right\"><div class=\"right-top\">", title, "</div><div class=\"right-middle\"><span style=\"color:#f05c3b\">R</span><span style=\"color:#fed439\">S</span><span style=\"color:#fd7446\">ta</span><span style=\"color:#71d0f5\">ta</span><span style=\"color:#D7D7D7\">&nbsp;\u5b66\u9662</span></div><div class=\"right-bottom\"><img class=\"imageqr\"src=\"", qr_path, "\"/><div class=\"right-bottom-text\"style=\"color:#f05c3b\">\U0001f446\u626b\u7801\u8fdb\u5165<br>RStata\u5b66\u9662\uff5e</div></div></div></div><!--\u70b9\u72b6\u865a\u7ebf--><div class=\"dotted-line\"></div></div></body></html>")
+  # HTML/PDF 用唯一临时文件名，由 html_to_png 内部清理
+  html_file <- tempfile(pattern = "rstata_titlepic_", fileext = ".html")
+  pdf_file <- tempfile(pattern = "rstata_titlepic_", fileext = ".pdf")
+  html_to_png(htmlstr, html_file, pdf_file, output_file)
 
   # 添加水印
   if (addwm == T) {
     rstatatools::addrswm(output_file)
   }
-
-  # 删除文件
-  file.remove("rstata_titlepic.pdf")
-  file.remove("rstata_titlepic.html")
-  file.remove(paste0("cropped_", img))
 }

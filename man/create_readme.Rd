@@ -2,10 +2,27 @@
 % Please edit documentation in R/create_readme.R
 \name{create_readme}
 \alias{create_readme}
-\title{create_readme: 创建 readme.txt 模板文件}
+\title{创建 readme.txt 模板文件}
 \usage{
 create_readme()
 }
+\value{
+不可见地返回 \code{NULL}；副作用是创建并打开 \code{readme.txt}。
+}
 \description{
-create_readme: 创建 readme.txt 模板文件
+在当前工作目录生成一个 YAML 格式的 \code{readme.txt} 模板，
+并自动打开文本编辑器供填写。该文件供 \code{\link[=generate_preview]{generate_preview()}} 读取，
+用于批量生成封面、标题图和数据预览图。
+}
+\details{
+模板字段包括：\code{scheme}（light/dark）、\code{fulltitle}、\code{title}、\code{subtitle}、
+\code{titlepic}、\code{coverpic}、\code{data-preview} 和 \code{data-source}。
+}
+\examples{
+\dontrun{
+create_readme()
+}
+}
+\seealso{
+\code{\link[=generate_preview]{generate_preview()}}
 }

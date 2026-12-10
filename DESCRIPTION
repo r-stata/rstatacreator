@@ -4,7 +4,7 @@ Title: 快速创建微信公众号 RStata 的微信推文～
 Version: 0.1.0
 Authors@R: 
     person("微信公众号 RStata", , , "czxjnu@163.com", role = c("aut", "cre"))
-Description: 快速创建微信公众号 RStata 的微信推文～
+Description: 快速创建微信公众号 RStata 所需的推文封面、标题图与数据预览图. 字体、二维码等静态资源均随包分发, 渲染过程无需联网.
 License: MIT + file LICENSE
 Imports: 
     base64enc,
@@ -30,5 +30,6 @@ Imports:
     tools,
     yaml
 Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
 LazyData: true
-RoxygenNote: 7.3.2
+Config/roxygen2/version: 8.0.0

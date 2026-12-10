@@ -1,3 +1,11 @@
+#' @title 从 HTML 文件生成课程标题图（内部函数）
+#' @description 读取用户提供的 HTML，内嵌包内字体与二维码后，
+#'   分别按微信公众号与短书比例渲染标题图，并输出 PDF。
+#' @param htmlfile HTML 文件路径。
+#' @details 由于是内部函数，不导出到命名空间；渲染前会统一替换外链资源，避免联网。
+#' @return 不可见地返回 `NULL`。
+#' @keywords internal
+#' @noRd
 create_class_titlepic  <- function(htmlfile){
   stopifnot(length(tools::file_path_as_absolute(htmlfile)) == 1 & file.exists(tools::file_path_as_absolute(htmlfile)))
 
@@ -12,11 +20,18 @@ create_class_titlepic  <- function(htmlfile){
   </style>
   '
 
-  # 插入 CSS 到 HTML
   html <- readLines(tools::file_path_as_absolute(htmlfile), warn = FALSE, encoding = "UTF-8")
-  html <- c(html[1], clean_css, html[-1])
-  tmp <- tempfile(fileext = ".html")
-  tmppdf <- tempfile(fileext = ".pdf")
+  # 外链字体 / 二维码统一替换为包内资源的 base64 data URI，渲染时无需联网
+  html <- embed_html_assets(paste(html, collapse = "\n"))
+  # 插入 CSS 到 HTML
+  if (grepl("</head>", html, fixed = TRUE)) {
+    html <- sub("</head>", paste0(clean_css, "</head>"), html, fixed = TRUE)
+  } else {
+    html <- paste0(clean_css, html)
+  }
+  tmp <- tempfile(pattern = "rstata_classtitle_", fileext = ".html")
+  tmppdf <- tempfile(pattern = "rstata_classtitle_", fileext = ".pdf")
+  on.exit(try(file.remove(c(tmp, tmppdf)), silent = TRUE), add = TRUE)
   writeLines(html, tmp, useBytes = TRUE)
 
   # wechat

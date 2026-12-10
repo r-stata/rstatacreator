@@ -2,13 +2,31 @@
 % Please edit documentation in R/code_split.R
 \name{code_split}
 \alias{code_split}
-\title{用于拆分 Stata-Markdown 文件的辅助函数}
+\title{拆分 Stata-Markdown 文件}
 \usage{
 code_split(file = "main.smd")
 }
 \arguments{
-\item{file}{file to be splited}
+\item{file}{输入的 Stata-Markdown 文件路径，默认 \code{main.smd}。}
+}
+\value{
+不可见地返回 \code{NULL}；主要副作用是在当前目录生成中间文件与目录。
 }
 \description{
-用于拆分 Stata-Markdown 文件的辅助函数
+将 \code{.smd} 文件中的 Stata 代码块抽取为独立的 \code{.do} 文件，
+并生成供 \code{\link[=logfile_handel]{logfile_handel()}} 使用的中间对象。
+}
+\details{
+函数在当前目录创建 \code{asis_blocks}、\code{logfile_blocks}、\code{picture_blocks}
+三个目录（仅当不存在时创建），并写入 \code{temp_smd_dofile.do}、
+\code{new_md_content.rds}、\code{code_blocks.rds} 等中间文件。
+再次调用时只清理上一次由本包生成的带标记文件，不会删除用户自己的图片或 HTML。
+}
+\examples{
+\dontrun{
+code_split("main.smd")
+}
+}
+\seealso{
+\code{\link[=logfile_handel]{logfile_handel()}}
 }

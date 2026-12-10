@@ -2,17 +2,34 @@
 % Please edit documentation in R/generate_preview.R
 \name{generate_preview}
 \alias{generate_preview}
-\title{generate_preview: 针对含有 readme.txt 的文件夹生成所需的全部图片截图}
+\title{批量生成数据资料预览图}
 \usage{
 generate_preview(dir, addwm = F, decimal_places = 0)
 }
 \arguments{
-\item{dir}{directory path}
+\item{dir}{数据资料文件夹路径，需包含 \code{readme.txt}。}
 
-\item{addwm}{if or not add RStata water mark}
+\item{addwm}{逻辑值，是否为预览图添加 RStata 水印，默认 \code{FALSE}。}
 
-\item{decimal_places}{decimal_places}
+\item{decimal_places}{数据预览表中数值保留的小数位数，默认 0。}
+}
+\value{
+不可见地返回 \code{NULL}；副作用是在 \code{Preview} 子目录写入多张 PNG。
 }
 \description{
-generate_preview: 针对含有 readme.txt 的文件夹生成所需的全部图片截图
+读取文件夹中的 \code{readme.txt}（YAML 格式），据此批量生成封面图、
+标题图和数据预览图，并写入版权标记。
+}
+\details{
+生成结果保存在 \verb{<dir>/Preview/} 中，已存在的文件会被跳过。
+数据文件支持 \code{.dta}、\code{.xlsx}/\code{.xls}、\code{.csv}、\code{.rds}；大体积 \code{.dta} 会通过
+Python 读取。\code{readme.txt} 的 \code{scheme} 字段决定使用白底还是暗色标题图。
+}
+\examples{
+\dontrun{
+generate_preview("path/to/datafolder")
+}
+}
+\seealso{
+\code{\link[=create_readme]{create_readme()}}、\code{\link[=create_coverpage]{create_coverpage()}}、\code{\link[=create_tablepre]{create_tablepre()}}、\code{create_trade_marker()}
 }

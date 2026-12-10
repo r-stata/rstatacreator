@@ -2,7 +2,7 @@
 % Please edit documentation in R/logfile_handel.R
 \name{logfile_handel}
 \alias{logfile_handel}
-\title{用于处理 Stata-Markdown 文件编译的后续程序}
+\title{处理 Stata-Markdown 文件编译的后续程序}
 \usage{
 logfile_handel(
   file = "main.smd",
@@ -13,16 +13,33 @@ logfile_handel(
 )
 }
 \arguments{
-\item{file}{original filename}
+\item{file}{原始 \code{.smd} 文件名，默认 \code{main.smd}。}
 
-\item{mdfile}{new_md_content filename}
+\item{mdfile}{拆分阶段生成的正文 RDS 文件，默认 \code{new_md_content.rds}。}
 
-\item{codefile}{code_blocks filename}
+\item{codefile}{拆分阶段生成的代码块 RDS 文件，默认 \code{code_blocks.rds}。}
 
-\item{delete_pic}{是否删除中间生成的图片}
+\item{delete_pic}{逻辑值，是否一并删除中间生成的图片，默认 \code{FALSE}（保留图片）。}
 
-\item{pandoc_dir}{pandoc_dir}
+\item{pandoc_dir}{pandoc 所在目录，默认取自 \code{rmarkdown::find_pandoc()}。}
+}
+\value{
+不可见地返回 \code{NULL}；副作用是生成 \code{.Rmd}（及可能的 HTML）并清理中间文件。
 }
 \description{
-用于处理 Stata-Markdown 文件编译的后续程序
+读取 \code{\link[=code_split]{code_split()}} 生成的中间文件，把 Stata 日志与图片回填到 Markdown，
+输出 \code{.Rmd} 并在 pandoc 可用时编译为 HTML。
+}
+\details{
+需要先运行 \code{\link[=code_split]{code_split()}} 生成本函数的输入文件。
+清理阶段只删除由本包生成、且带标记的文件，不会误删用户自己的图片或 HTML。
+}
+\examples{
+\dontrun{
+code_split("main.smd")
+logfile_handel("main.smd")
+}
+}
+\seealso{
+\code{\link[=code_split]{code_split()}}
 }

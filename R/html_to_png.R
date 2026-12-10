@@ -15,15 +15,45 @@
 #'                  也可通过 `options(rstatacreator.font_file = "...")` 全局指定。
 #' @keywords internal
 #' @noRd
-html_to_png <- function(html, html_file, pdf_file, output_file,
-                        paperWidth = 16, paperHeight = 12, dpi = 300,
-                        font_file = NULL) {
-  # 1. 本地图片（相对路径 / 绝对路径）转 base64 data URI
+
+# 已知在线静态资源 → 包内文件映射。渲染时统一替换为 base64 data URI，彻底离线。
+.rstatacreator_asset_map <- function() {
+  base <- "https://mdniceczx.oss-cn-beijing.aliyuncs.com/"
+  rel <- c(
+    "%E7%9F%AD%E4%B9%A6%E5%B9%B3%E5%8F%B0.png",
+    "%E6%B7%B1%E8%89%B2%E8%83%8C%E6%99%AF%E5%BE%AE%E4%BF%A1%E5%85%AC%E4%BC%97%E5%8F%B7%E4%BA%8C%E7%BB%B4%E7%A0%81.png",
+    "20230421232743.png",
+    "20220925175906.png"
+  )
+  files <- c(
+    "duanshu_qr.png",
+    "wechat_qr_dark.png",
+    "20230421232743.png",
+    "20220925175906.png"
+  )
+  local_paths <- vapply(files, function(f) {
+    system.file("assets", f, package = "rstatacreator")
+  }, character(1))
+  stats::setNames(local_paths, paste0(base, rel))
+}
+
+# 内部：把 HTML 中的外链字体 / 图片全部换成包内资源的 base64 data URI。
+# 返回的 HTML 不含任何需要联网加载的静态资源。
+embed_html_assets <- function(html, font_file = NULL) {
+  # 1. 已知的在线资源（二维码、示例图）→ 包内本地路径
+  asset_map <- .rstatacreator_asset_map()
+  for (u in names(asset_map)) {
+    local_path <- asset_map[[u]]
+    if (nzchar(local_path) && file.exists(local_path)) {
+      html <- gsub(u, local_path, html, fixed = TRUE)
+    }
+  }
+
+  # 2. 本地图片（相对路径 / 绝对路径）→ base64 data URI
   urls <- unique(c(
     regmatches(html, gregexpr('src="[^"]+\\.(png|jpg|jpeg|gif)"', html, ignore.case = TRUE))[[1]],
     regmatches(html, gregexpr("url\\('?[^')]+\\.(png|jpg|jpeg|gif)'?\\)", html, ignore.case = TRUE))[[1]]
   ))
-  # 提取纯路径部分
   paths <- character(0)
   for (u in urls) {
     m <- regmatches(u, regexpr('[^"\'()]+\\.(png|jpg|jpeg|gif)', u, ignore.case = TRUE))
@@ -31,7 +61,7 @@ html_to_png <- function(html, html_file, pdf_file, output_file,
   }
   paths <- unique(paths)
   for (p in paths) {
-    if (grepl("^https?://", p)) next  # 网络图片交给 Chrome，不内嵌
+    if (grepl("^https?://", p)) next  # \u672a\u767b\u8bb0\u7684\u5728\u7ebf\u56fe\u7247\u4fdd\u6301\u539f\u6837\uff0c\u4ea4\u7531\u8c03\u7528\u65b9\u5904\u7406
     # 相对路径找不到时，回退到工作目录下的同名文件（create_coverpage 会把图片拷到 cwd）
     f <- if (file.exists(p)) p else if (file.exists(basename(p))) basename(p) else NA_character_
     if (is.na(f)) next
@@ -41,9 +71,7 @@ html_to_png <- function(html, html_file, pdf_file, output_file,
     html <- gsub(p, b64, html, fixed = TRUE)
   }
 
-  # 2. 字体处理：把本地霞鹜文楷 ttf 内嵌为 base64 @font-face，
-  #    统一注册为 'LXGWWenKai' 族名，使 HTML 中 font-family:'LXGWWenKai' 精确命中，
-  #    彻底摆脱外部 URL 网络等待与系统字体族名（"LXGW WenKai" 带空格）不匹配问题。
+  # 3. 字体：删除所有 @font-face，统一注入包内霞鹜文楷的 base64 @font-face
   html <- gsub("@font-face\\s*\\{[^}]*\\}", "", html)
 
   # 优先级：options 指定 > 包内自带字体(inst/fonts) > 系统字体目录
@@ -75,14 +103,28 @@ html_to_png <- function(html, html_file, pdf_file, output_file,
       "@font-face{font-family:'LXGWWenKai';font-style:normal;font-weight:400;",
       "src:url(data:", mime, ";base64,", fb64, ") format('", fmt, "');}"
     )
-    html <- sub("<style>", paste0("<style>", face), html, fixed = TRUE)
+    if (grepl("<style>", html, fixed = TRUE)) {
+      html <- sub("<style>", paste0("<style>", face), html, fixed = TRUE)
+    } else if (grepl("</head>", html, fixed = TRUE)) {
+      html <- sub("</head>", paste0("<style>", face, "</style></head>"), html, fixed = TRUE)
+    } else {
+      html <- paste0("<style>", face, "</style>", html)
+    }
   } else {
     # 找不到本地字体时，仅做安全回退（不再制造畸形嵌套引号）
     html <- gsub("'LXGWWenKai'", "'PingFang SC','Microsoft YaHei'", html)
     html <- gsub("LXGWWenKai", "PingFang SC", html)
   }
 
-  # 3. 写 HTML → PDF → PNG，Chrome 加稳定性参数
+  html
+}
+
+html_to_png <- function(html, html_file, pdf_file, output_file,
+                        paperWidth = 16, paperHeight = 12, dpi = 300,
+                        font_file = NULL) {
+  # 外链字体 / 图片全部换成包内资源的 base64 data URI
+  html <- embed_html_assets(html, font_file)
+
   writeLines(html, html_file)
   on.exit(try(file.remove(html_file), silent = TRUE), add = TRUE)
   on.exit(try(file.remove(pdf_file), silent = TRUE), add = TRUE)

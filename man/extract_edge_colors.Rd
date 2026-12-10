@@ -2,15 +2,32 @@
 % Please edit documentation in R/extract_edge_colors.R
 \name{extract_edge_colors}
 \alias{extract_edge_colors}
-\title{extract_edge_colors: 提取图片边缘的颜色}
+\title{提取图片四角边缘颜色}
 \usage{
 extract_edge_colors(image_path, edge_width = 1)
 }
 \arguments{
-\item{image_path}{image_path}
+\item{image_path}{图片路径。}
 
-\item{edge_width}{edge_width}
+\item{edge_width}{取样边缘区域的宽高（像素），默认 1。}
+}
+\value{
+一个包含 \code{top_left}、\code{top_right}、\code{bottom_left}、\code{bottom_right}
+四个颜色值的列表，每个元素为 R 颜色字符串。
 }
 \description{
-extract_edge_colors: 提取图片边缘的颜色
+读取图片左上、右上、左下、右下四个角的像素颜色，
+供标题图版式自动匹配图片主色调。
+}
+\details{
+取样区域由 \code{magick::geometry_area()} 定义，返回的是区域左上角像素颜色。
+}
+\examples{
+\dontrun{
+img <- system.file("assets", "20230421232743.png", package = "rstatacreator")
+extract_edge_colors(img)
+}
+}
+\seealso{
+\code{\link[=create_titlepic]{create_titlepic()}}、\code{\link[=create_titlepic_dark]{create_titlepic_dark()}}
 }

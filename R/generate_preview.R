@@ -1,7 +1,18 @@
-#' @title generate_preview: 针对含有 readme.txt 的文件夹生成所需的全部图片截图
-#' @param dir directory path
-#' @param addwm if or not add RStata water mark
-#' @param decimal_places decimal_places
+#' @title 批量生成数据资料预览图
+#' @description 读取文件夹中的 `readme.txt`（YAML 格式），据此批量生成封面图、
+#'   标题图和数据预览图，并写入版权标记。
+#' @param dir 数据资料文件夹路径，需包含 `readme.txt`。
+#' @param addwm 逻辑值，是否为预览图添加 RStata 水印，默认 `FALSE`。
+#' @param decimal_places 数据预览表中数值保留的小数位数，默认 0。
+#' @details 生成结果保存在 `<dir>/Preview/` 中，已存在的文件会被跳过。
+#'   数据文件支持 `.dta`、`.xlsx`/`.xls`、`.csv`、`.rds`；大体积 `.dta` 会通过
+#'   Python 读取。`readme.txt` 的 `scheme` 字段决定使用白底还是暗色标题图。
+#' @return 不可见地返回 `NULL`；副作用是在 `Preview` 子目录写入多张 PNG。
+#' @examples
+#' \dontrun{
+#' generate_preview("path/to/datafolder")
+#' }
+#' @seealso [create_readme()]、[create_coverpage()]、[create_tablepre()]、`create_trade_marker()`
 #' @importFrom haven read_dta
 #' @importFrom readxl read_excel
 #' @importFrom readr read_csv
@@ -19,11 +30,11 @@ generate_preview <- function(dir, addwm = F, decimal_places = 0) {
   # 添加水印
   if (addwm == T & !file.exists(paste0(dir, "/test.txt"))) {
     lapply(fs::dir_ls(dir, regexp = "png", recurse = T), rstatatools::addrswm, mode = lst$scheme) -> tempres
-    writeLines("水印已添加！", paste0(dir, "/test.txt"))
+    writeLines("\u6c34\u5370\u5df2\u6dfb\u52a0\uff01", paste0(dir, "/test.txt"))
   }
 
   # 创建文件夹保存
-  dir.create(paste0(dir, "/Preview"))
+  dir.create(paste0(dir, "/Preview"), showWarnings = FALSE, recursive = TRUE)
 
   # 创建封面图
   if (!file.exists(paste0(dir, "/Preview/duanshu_title.png"))) {
@@ -50,7 +61,7 @@ generate_preview <- function(dir, addwm = F, decimal_places = 0) {
 
   # 创建数据预览图
   for(datapath in lst$`data-preview`) {
-    if (!file.exists(paste0(dir, "/Preview/数据预览_", tools::file_path_sans_ext(basename(datapath)), ".png"))) {
+    if (!file.exists(paste0(dir, "/Preview/\u6570\u636e\u9884\u89c8_", tools::file_path_sans_ext(basename(datapath)), ".png"))) {
       if (tools::file_ext(datapath) == "dta") {
         if (file.size(paste0(dir, "/", datapath)) <= 1024000000) {
           haven::read_dta(paste0(dir, "/", datapath)) -> mydata
@@ -80,7 +91,7 @@ for _c in data.columns:
       create_tablepre(mydata, title = tools::file_path_sans_ext(basename(datapath)),
                       data_source = lst$`data-source`, decimal_places = decimal_places,
                       output_file = paste0(tools::file_path_sans_ext(basename(datapath)), ".png"), addwm = T)
-      file.copy(paste0(tools::file_path_sans_ext(basename(datapath)), ".png"), paste0(dir, "/Preview/数据预览_", tools::file_path_sans_ext(basename(datapath)), ".png"), overwrite = T)
+      file.copy(paste0(tools::file_path_sans_ext(basename(datapath)), ".png"), paste0(dir, "/Preview/\u6570\u636e\u9884\u89c8_", tools::file_path_sans_ext(basename(datapath)), ".png"), overwrite = T)
     }
   }
 

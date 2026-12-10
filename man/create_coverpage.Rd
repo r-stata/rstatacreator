@@ -2,7 +2,7 @@
 % Please edit documentation in R/create_coverpage.R
 \name{create_coverpage}
 \alias{create_coverpage}
-\title{create_coverpage: 创建 RStata 推文的封面图，16:9 和 2.35:1 的两种结果}
+\title{创建 RStata 推文封面图}
 \usage{
 create_coverpage(
   img = NULL,
@@ -14,18 +14,35 @@ create_coverpage(
 )
 }
 \arguments{
-\item{img}{image paths list, less then 3}
+\item{img}{图片路径字符向量，最多 3 张；超过 3 张会报错。}
 
-\item{title}{title}
+\item{title}{封面主标题，仅在传入 1 张图片时显示。}
 
-\item{subtitle}{subtitle}
+\item{subtitle}{封面副标题，仅在传入 1 张图片时显示。}
 
-\item{addwm}{if or not add RStata water mark}
+\item{background}{背景图路径，默认取 \code{img[1]}；用于生成模糊背景层。}
 
-\item{output_file}{output file}
+\item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
 
-\item{backgroup}{backgroup image}
+\item{output_file}{输出 PNG 基本名，函数自动加上 \code{wechat_} 与 \code{duanshu_} 前缀。}
+}
+\value{
+不可见地返回 \code{NULL}；主要副作用是生成两张封面 PNG。
 }
 \description{
-create_coverpage: 创建 RStata 推文的封面图，16:9 和 2.35:1 的两种结果
+一次生成两种比例的封面：微信公众号用 2.35:1，短书平台用 16:9。
+图片会被排成网格，并以第一张图作为模糊背景层。
+}
+\details{
+字体与图片在渲染前统一转为 base64 data URI，无需联网或本地服务器。
+生成的两张 PNG 直接写入当前工作目录。
+}
+\examples{
+\dontrun{
+img <- system.file("assets", "20230421232743.png", package = "rstatacreator")
+create_coverpage(img, title = "数字经济", subtitle = "城市创新网络")
+}
+}
+\seealso{
+\code{\link[=create_titlepic]{create_titlepic()}}、\code{\link[=create_titlepic_dark]{create_titlepic_dark()}}
 }

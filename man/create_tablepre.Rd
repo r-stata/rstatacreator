@@ -2,7 +2,7 @@
 % Please edit documentation in R/create_tablepre.R
 \name{create_tablepre}
 \alias{create_tablepre}
-\title{create_tablepre：生成数据预览图}
+\title{生成数据预览图}
 \usage{
 create_tablepre(
   data,
@@ -18,26 +18,43 @@ create_tablepre(
 )
 }
 \arguments{
-\item{data}{a tibble data frame}
+\item{data}{数据框或 tibble。}
 
-\item{decimal_places}{decimal}
+\item{decimal_places}{数值型变量保留的小数位数，默认 2。}
 
-\item{output_file}{output file}
+\item{output_file}{输出 PNG 文件名，默认 \code{rstataoutput.png}。}
 
-\item{slice}{slice x lines, default 20}
+\item{slice}{表格展示的最大行数，默认 20。}
 
-\item{select}{select x columns, default 12}
+\item{select}{表格展示的最大列数，默认 12。}
 
-\item{title}{title}
+\item{title}{预览图标题，默认"数据概览"。}
 
-\item{caption}{caption}
+\item{caption}{表格标题文字。}
 
-\item{fontsize}{fontsize of text}
+\item{fontsize}{表格字号，默认 18。}
 
-\item{addwm}{if or not add RStata water mark}
+\item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
 
-\item{data_source}{data source}
+\item{data_source}{数据来源说明，显示在表格底部。}
+}
+\value{
+不可见地返回输出文件路径（\code{output_file}）。
 }
 \description{
-create_tablepre：生成数据预览图
+对数据框随机抽样若干行，生成带直方图或词云的表格式预览 PNG，
+常用于 RStata 数据中心的数据资料介绍页。
+}
+\details{
+数值型变量画直方图，字符型变量画词云；两者均以 base64 内嵌到 HTML。
+表格字体使用包内霞鹜文楷，渲染过程不联网。
+渲染结束后只删除本次生成的 \verb{rstatahist_*} 临时直方图，不会清理目录中其他 PNG。
+}
+\examples{
+\dontrun{
+create_tablepre(mtcars, title = "mtcars 数据预览")
+}
+}
+\seealso{
+\code{\link[=generate_preview]{generate_preview()}}
 }

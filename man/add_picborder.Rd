@@ -2,10 +2,10 @@
 % Please edit documentation in R/add_picborder.R
 \name{add_picborder}
 \alias{add_picborder}
-\title{add_picborder：添加 RStata 图表边框}
+\title{为图片添加 RStata 风格边框}
 \usage{
 add_picborder(
-  img = "https://mdniceczx.oss-cn-beijing.aliyuncs.com/20230421232743.png",
+  img = system.file("assets", "20230421232743.png", package = "rstatacreator"),
   output_file = paste0("withborder_", basename(img)),
   title = "标题",
   subtitle = "副标题",
@@ -14,18 +14,36 @@ add_picborder(
 )
 }
 \arguments{
-\item{img}{image path}
+\item{img}{图片路径，或 http(s) 图片地址；为网址时会先下载到当前工作目录。}
 
-\item{output_file}{output file}
+\item{output_file}{输出 PNG 文件名，默认为 \verb{withborder_<原文件名>}。}
 
-\item{title}{title}
+\item{title}{边框内显示的标题。}
 
-\item{subtitle}{subtitle}
+\item{subtitle}{边框内显示的副标题。}
 
-\item{caption}{caption}
+\item{caption}{底部说明文字。当前版式未实际渲染该文字，保留参数以兼容旧调用。}
 
-\item{addwm}{if or not add RStata water mark}
+\item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
+}
+\value{
+不可见地返回输出文件路径（\code{output_file}）；主要副作用是在当前工作目录生成 PNG。
 }
 \description{
-add_picborder：添加 RStata 图表边框
+将一张图片嵌入 RStata 风格的圆角边框版式，右上角带短书平台二维码，
+底部为学院标识与点状虚线。版式中的字体与二维码均取自包内资源，渲染过程不联网。
+}
+\details{
+函数先用无头 Chrome 将 HTML 打印为 PDF，再转成 300 dpi 的 PNG。
+霞鹜文楷字体与二维码图片在渲染前被统一替换为 base64 data URI，
+因此不需要 \code{servr} 本地服务器，也不会访问外部网络。
+}
+\examples{
+\dontrun{
+img <- system.file("assets", "20230421232743.png", package = "rstatacreator")
+add_picborder(img, title = "示例标题", subtitle = "示例副标题")
+}
+}
+\seealso{
+\code{\link[=create_titlepic]{create_titlepic()}}、\code{\link[=create_coverpage]{create_coverpage()}}
 }
