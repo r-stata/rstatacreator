@@ -10,7 +10,8 @@ add_picborder(
   title = "标题",
   subtitle = "副标题",
   caption = "数据来源",
-  addwm = F
+  addwm = F,
+  output_dir = "."
 )
 }
 \arguments{
@@ -25,9 +26,11 @@ add_picborder(
 \item{caption}{底部说明文字。当前版式未实际渲染该文字，保留参数以兼容旧调用。}
 
 \item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
+
+\item{output_dir}{输出目录，默认当前工作目录；目录不存在时自动创建。}
 }
 \value{
-不可见地返回输出文件路径（\code{output_file}）；主要副作用是在当前工作目录生成 PNG。
+不可见地返回输出文件路径；主要副作用是在 \code{output_dir} 中生成 PNG。
 }
 \description{
 将一张图片嵌入 RStata 风格的圆角边框版式，右上角带短书平台二维码，

@@ -8,7 +8,8 @@ create_titlepic_dark(
   img = system.file("assets", "20220925175906.png", package = "rstatacreator"),
   title = "推文标题",
   output_file = paste0("titlepic_", basename(img)),
-  addwm = F
+  addwm = F,
+  output_dir = "."
 )
 }
 \arguments{
@@ -20,6 +21,8 @@ create_titlepic_dark(
 \item{output_file}{输出 PNG 文件名，默认为 \verb{titlepic_<原文件名>}。}
 
 \item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
+
+\item{output_dir}{输出目录，默认当前工作目录；目录不存在时自动创建。}
 }
 \value{
 不可见地返回输出文件路径（\code{output_file}）。

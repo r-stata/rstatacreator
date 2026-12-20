@@ -10,6 +10,7 @@
 #' @param caption 表格标题文字。
 #' @param fontsize 表格字号，默认 18。
 #' @param addwm 逻辑值，是否添加 RStata 水印，默认 `FALSE`。
+#' @param output_dir 输出目录，默认当前工作目录；目录不存在时自动创建。
 #' @param data_source 数据来源说明，显示在表格底部。
 #' @details 数值型变量画直方图，字符型变量画词云；两者均以 base64 内嵌到 HTML。
 #'   表格字体使用包内霞鹜文楷，渲染过程不联网。
@@ -36,7 +37,8 @@ create_tablepre <- function(data, decimal_places = 2,
                       title = "\u6570\u636e\u6982\u89c8",
                       caption = "\u6570\u636e\u5904\u7406\uff1a\u5fae\u4fe1\u516c\u4f17\u53f7 RStata",
                       fontsize = 18, addwm = F,
-                      data_source = "\u89c1\u4ecb\u7ecd") {
+                      data_source = "\u89c1\u4ecb\u7ecd", output_dir = ".") {
+  output_dir <- path.expand(output_dir)
   allnames <- colnames(data)
   newselect <- ifelse(ncol(data) < 12, ncol(data), select)
   data <- dplyr::select(data, 1:newselect)
@@ -65,7 +67,7 @@ create_tablepre <- function(data, decimal_places = 2,
   hist_files <- character(0)
   histograms_html <- sapply(names(data), function(var) {
     try({
-      filename <- paste0("rstatahist_", var, ".png")
+      filename <- tempfile(pattern = paste0("rstatahist_", var, "_"), fileext = ".png")
       hist_files <<- c(hist_files, filename)
       if (var %in% numeric_vars) {
         p <- ggplot(data, aes(x = !!sym(var))) +
@@ -120,7 +122,9 @@ create_tablepre <- function(data, decimal_places = 2,
   # 注意：必须在直方图 base64 内嵌到 HTML 之后再渲染。
   html_file <- tempfile(pattern = "rstata_table_", fileext = ".html")
   pdf_file <- tempfile(pattern = "rstata_table_", fileext = ".pdf")
-  html_to_png(html_table, html_file, pdf_file, output_file,
+  dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
+  out_file <- if (grepl("^(/|[A-Za-z]:)", output_file)) output_file else file.path(output_dir, output_file)
+  html_to_png(html_table, html_file, pdf_file, out_file,
               paperWidth = 16, paperHeight = 12)
 
   # 只删除本次调用生成的直方图临时文件（已 base64 内嵌到 HTML），
@@ -129,17 +133,18 @@ create_tablepre <- function(data, decimal_places = 2,
 
   # 添加水印
   if (addwm == T) {
-    rstatatools::addrswm(output_file)
+    rstatatools::addrswm(out_file)
   }
 
   # 添加白色边框
 
   # 读取图片
-  img <- magick::image_read(output_file)
+  img <- magick::image_read(out_file)
 
   # 添加 50 像素宽的白色边框
   img_with_border <- image_border(img, color = "white", geometry = "50x50")
 
   # 保存图片
-  image_write(img_with_border, path = output_file)
+  image_write(img_with_border, path = out_file)
+  invisible(out_file)
 }

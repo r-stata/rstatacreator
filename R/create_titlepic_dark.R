@@ -6,6 +6,7 @@
 #' @param title 右侧显示的推文标题。
 #' @param output_file 输出 PNG 文件名，默认为 `titlepic_<原文件名>`。
 #' @param addwm 逻辑值，是否添加 RStata 水印，默认 `FALSE`。
+#' @param output_dir 输出目录，默认当前工作目录；目录不存在时自动创建。
 #' @details 函数会先裁掉图片边缘空白，并读取左下角像素颜色作为内容区背景色，
 #'   再以 HTML 版式渲染。二维码与霞鹜文楷字体以内联 base64 形式嵌入 HTML，
 #'   无需联网，也不依赖 `servr` 本地服务器。
@@ -21,14 +22,15 @@
 #' @importFrom knitr plot_crop
 #' @import magick
 #' @export
-create_titlepic_dark <- function(img = system.file("assets", "20220925175906.png", package = "rstatacreator"), title = "\u63a8\u6587\u6807\u9898", output_file = paste0("titlepic_", basename(img)), addwm = F) {
-  if(!stringr::str_detect(img, "https://")) {
-    file.copy(img, paste0(getwd(), "/", basename(img)))
-    img <- basename(img)
-  }
-  if(stringr::str_detect(img, "https://")) {
-    download.file(img, paste0(getwd(), "/", basename(img)))
-    img <- basename(img)
+create_titlepic_dark <- function(img = system.file("assets", "20220925175906.png", package = "rstatacreator"), title = "\u63a8\u6587\u6807\u9898", output_file = paste0("titlepic_", basename(img)), addwm = F, output_dir = ".") {
+  output_dir <- path.expand(output_dir)
+  # 输入图片：网址下载到临时文件，本地路径直接使用，不再复制到工作目录
+  if (!grepl("^https?://", img)) img <- path.expand(img)
+  if (grepl("^https?://", img)) {
+    img_url <- img
+    img <- tempfile(pattern = "rstata_input_", fileext = ".png")
+    download.file(img_url, img, quiet = TRUE)
+    on.exit(try(file.remove(img), silent = TRUE), add = TRUE)
   }
   # 创建 crop 临时文件：唯一文件名，避免覆盖或误删用户已有文件
   cropped <- tempfile(pattern = "rstata_cropped_", fileext = ".png")
@@ -41,10 +43,13 @@ create_titlepic_dark <- function(img = system.file("assets", "20220925175906.png
   # HTML/PDF 用唯一临时文件名，由 html_to_png 内部清理
   html_file <- tempfile(pattern = "rstata_titlepic_", fileext = ".html")
   pdf_file <- tempfile(pattern = "rstata_titlepic_", fileext = ".pdf")
-  html_to_png(htmlstr, html_file, pdf_file, output_file)
+  dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
+  out_file <- if (grepl("^(/|[A-Za-z]:)", output_file)) output_file else file.path(output_dir, output_file)
+  html_to_png(htmlstr, html_file, pdf_file, out_file)
 
   # 添加水印
   if (addwm == T) {
-    rstatatools::addrswm(output_file)
+    rstatatools::addrswm(out_file)
   }
+  invisible(out_file)
 }

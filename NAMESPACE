@@ -25,14 +25,20 @@ importFrom(haven,read_dta)
 importFrom(htmlTable,htmlTable)
 importFrom(knitr,plot_crop)
 importFrom(purrr,map2)
-importFrom(readr,read_csv)
-importFrom(readr,read_rds)
-importFrom(readr,write_rds)
+importFrom(readr,
+  read_csv,
+  read_rds,
+  write_rds
+)
 importFrom(readxl,read_excel)
 importFrom(reticulate,py_run_string)
 importFrom(rmarkdown,render)
 importFrom(rstatatools,addrswm)
-importFrom(tools,file_ext)
-importFrom(tools,file_path_sans_ext)
-importFrom(utils,download.file)
-importFrom(utils,file.edit)
+importFrom(tools,
+  file_ext,
+  file_path_sans_ext
+)
+importFrom(utils,
+  download.file,
+  file.edit
+)

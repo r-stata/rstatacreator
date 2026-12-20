@@ -10,7 +10,8 @@ create_coverpage(
   subtitle = NULL,
   background = img[1],
   addwm = F,
-  output_file = "title.png"
+  output_file = "title.png",
+  output_dir = "."
 )
 }
 \arguments{
@@ -25,6 +26,8 @@ create_coverpage(
 \item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
 
 \item{output_file}{输出 PNG 基本名，函数自动加上 \code{wechat_} 与 \code{duanshu_} 前缀。}
+
+\item{output_dir}{输出目录，默认当前工作目录；目录不存在时自动创建。}
 }
 \value{
 不可见地返回 \code{NULL}；主要副作用是生成两张封面 PNG。
@@ -35,7 +38,7 @@ create_coverpage(
 }
 \details{
 字体与图片在渲染前统一转为 base64 data URI，无需联网或本地服务器。
-生成的两张 PNG 直接写入当前工作目录。
+生成的两张 PNG 直接写入 \code{output_dir}。
 }
 \examples{
 \dontrun{

@@ -62,7 +62,7 @@ embed_html_assets <- function(html, font_file = NULL) {
   paths <- unique(paths)
   for (p in paths) {
     if (grepl("^https?://", p)) next  # \u672a\u767b\u8bb0\u7684\u5728\u7ebf\u56fe\u7247\u4fdd\u6301\u539f\u6837\uff0c\u4ea4\u7531\u8c03\u7528\u65b9\u5904\u7406
-    # 相对路径找不到时，回退到工作目录下的同名文件（create_coverpage 会把图片拷到 cwd）
+    # 相对路径找不到时，回退到工作目录下的同名文件（兼容旧调用；当前输入图均使用绝对路径）
     f <- if (file.exists(p)) p else if (file.exists(basename(p))) basename(p) else NA_character_
     if (is.na(f)) next
     ext <- tolower(tools::file_ext(f))
@@ -122,6 +122,8 @@ embed_html_assets <- function(html, font_file = NULL) {
 html_to_png <- function(html, html_file, pdf_file, output_file,
                         paperWidth = 16, paperHeight = 12, dpi = 300,
                         font_file = NULL) {
+  # 兜底：pdftools 不会展开 ~，所有输出路径统一在这里展开
+  output_file <- path.expand(output_file)
   # 外链字体 / 图片全部换成包内资源的 base64 data URI
   html <- embed_html_assets(html, font_file)
 

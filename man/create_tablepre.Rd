@@ -14,7 +14,8 @@ create_tablepre(
   caption = "数据处理：微信公众号 RStata",
   fontsize = 18,
   addwm = F,
-  data_source = "见介绍"
+  data_source = "见介绍",
+  output_dir = "."
 )
 }
 \arguments{
@@ -37,6 +38,8 @@ create_tablepre(
 \item{addwm}{逻辑值，是否添加 RStata 水印，默认 \code{FALSE}。}
 
 \item{data_source}{数据来源说明，显示在表格底部。}
+
+\item{output_dir}{输出目录，默认当前工作目录；目录不存在时自动创建。}
 }
 \value{
 不可见地返回输出文件路径（\code{output_file}）。
