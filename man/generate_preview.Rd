@@ -23,8 +23,9 @@ generate_preview(dir, addwm = F, decimal_places = 0)
 \details{
 生成结果直接写入 \verb{<dir>/Preview/}，不经过复制；已存在的文件会被跳过。
 输入图片也直接在原路径读取，不会复制到工作目录。
-数据文件支持 \code{.dta}、\code{.xlsx}/\code{.xls}、\code{.csv}、\code{.rds}；大体积 \code{.dta} 会通过
-Python 读取。\code{readme.txt} 的 \code{scheme} 字段决定使用白底还是暗色标题图。
+数据文件支持 \code{.dta}、\code{.xlsx}/\code{.xls}、\code{.csv}、\code{.rds}、\code{.parquet}；大体积 \code{.dta} 会通过
+Python 读取，\code{.parquet} 优先使用 \code{arrow} 读取，未安装 \code{arrow} 时回退到
+Python 的 \code{pandas}/\code{pyarrow}。\code{readme.txt} 的 \code{scheme} 字段决定使用白底还是暗色标题图。
 }
 \examples{
 \dontrun{

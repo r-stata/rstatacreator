@@ -29,6 +29,9 @@ Imports:
     stringr,
     tools,
     yaml
+Suggests: 
+    arrow,
+    bit64
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 LazyData: true
